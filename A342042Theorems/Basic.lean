@@ -13,6 +13,21 @@ def list_is_legal : List ℕ -> Bool
 def is_legal (n : ℕ) : Bool :=
   list_is_legal (Nat.digits 10 n).reverse
 
+lemma list_of_nines_is_legal (n : ℕ) : list_is_legal (List.replicate n 9) := by
+  induction n with
+    | zero => decide
+    | succ n hyp =>
+      cases n with
+        | zero => decide
+        | succ m =>
+          rw [List.replicate_succ, List.replicate_succ]
+          simp [list_is_legal]
+          rw [← List.replicate_succ]
+          exact hyp
+
+lemma nines_are_legal (n : ℕ) : is_legal (10^n - 1) := by
+  sorry
+
 def two_consecutive_are_legal (n : ℕ) (m : ℕ) : Bool :=
   list_is_legal ((Nat.digits 10 n).reverse ++ (Nat.digits 10 m).reverse) == true
 
