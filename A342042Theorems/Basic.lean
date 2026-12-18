@@ -26,7 +26,19 @@ lemma list_of_nines_is_legal (n : ℕ) : list_is_legal (List.replicate n 9) := b
           exact hyp
 
 lemma nines_are_legal (n : ℕ) : is_legal (10^n - 1) := by
-  sorry
+  rw [is_legal]
+  have claim1 : Nat.digits 10 (10^n - 1) = List.replicate n 9 := by
+    induction n with
+      | zero => decide
+      | succ n hyp =>
+        have hyp_eq : 10^(n + 1) - 1 = 9 + 10*(10^n - 1) := by
+          have h : 1 ≤ 10^n := by apply Nat.one_le_pow n 10 (by decide)
+          rw [pow_succ]
+          omega
+        rw [hyp_eq]
+        rw [Nat.digits_add 10 (by decide) 9 (10^n - 1) (by decide) (by omega), List.replicate_succ, hyp]
+  rw [claim1, List.reverse_replicate]
+  exact list_of_nines_is_legal n
 
 def two_consecutive_are_legal (n : ℕ) (m : ℕ) : Bool :=
   list_is_legal ((Nat.digits 10 n).reverse ++ (Nat.digits 10 m).reverse) == true
